@@ -10,6 +10,7 @@ import com.v2ray.ang.dto.entities.SubscriptionCache
 import com.v2ray.ang.dto.entities.SubscriptionItem
 import com.v2ray.ang.extension.moveItem
 import com.v2ray.ang.handler.AngConfigManager
+import com.v2ray.ang.handler.MikeNodeIndexManager
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.handler.SettingsManager
@@ -31,7 +32,9 @@ class SubscriptionsViewModel(application: Application) : BaseViewModel(applicati
     private val _qrCode = MutableStateFlow<Bitmap?>(null)
     internal val qrCode = _qrCode.asStateFlow()
     private val subscriptions: MutableList<SubscriptionCache> =
-        MmkvManager.decodeSubscriptions().toMutableList()
+        MmkvManager.decodeSubscriptions()
+            .filterNot { it.guid == MikeNodeIndexManager.GROUP_ID }
+            .toMutableList()
 
     private val _subsFlow = MutableStateFlow(subscriptions.toList())
     val subsFlow: StateFlow<List<SubscriptionCache>> = _subsFlow.asStateFlow()
@@ -40,7 +43,10 @@ class SubscriptionsViewModel(application: Application) : BaseViewModel(applicati
 
     fun reload() {
         subscriptions.clear()
-        subscriptions.addAll(MmkvManager.decodeSubscriptions())
+        subscriptions.addAll(
+            MmkvManager.decodeSubscriptions()
+                .filterNot { it.guid == MikeNodeIndexManager.GROUP_ID }
+        )
         _subsFlow.value = subscriptions.toList()
     }
 
@@ -80,7 +86,14 @@ class SubscriptionsViewModel(application: Application) : BaseViewModel(applicati
 
     fun move(fromPosition: Int, toPosition: Int) {
         if (subscriptions.moveItem(fromPosition, toPosition)) {
-            MmkvManager.encodeSubsList(subscriptions.mapTo(mutableListOf()) { it.guid })
+            val reorderedIds = subscriptions.mapTo(mutableListOf()) { it.guid }
+            val allIds = MmkvManager.decodeSubsList()
+            if (MikeNodeIndexManager.GROUP_ID in allIds) {
+                val keepAt = allIds.indexOf(MikeNodeIndexManager.GROUP_ID)
+                    .coerceIn(0, reorderedIds.size)
+                reorderedIds.add(keepAt, MikeNodeIndexManager.GROUP_ID)
+            }
+            MmkvManager.encodeSubsList(reorderedIds)
             SettingsChangeManager.makeSetupGroupTab()
             _subsFlow.value = subscriptions.toList()
         }

@@ -180,6 +180,8 @@ fun MainScreen(
                             MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
                             MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
                             MainMoreMenuAction.UpdateSubscriptions -> onAction(MainAction.UpdateSubscriptions)
+                            MainMoreMenuAction.DownloadMikeIndex -> onAction(MainAction.DownloadMikeIndex)
+                            MainMoreMenuAction.FindMikeBackup -> onAction(MainAction.FindMikeBackup)
                         }
                     }
                 )

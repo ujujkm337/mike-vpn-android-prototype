@@ -6,6 +6,7 @@ import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.dto.entities.ServerAffiliationInfo
 import com.v2ray.ang.dto.entities.SubscriptionCache
 import com.v2ray.ang.dto.entities.SubscriptionItem
+import com.v2ray.ang.handler.MikeNodeIndexManager
 import kotlinx.coroutines.flow.Flow
 import java.io.Closeable
 
@@ -48,6 +49,8 @@ interface MainDataSource : Closeable {
         subscriptionId: String,
         updateUI: Boolean
     ): Pair<Int, Int>
+
+    fun refreshMikeNodeIndex(): MikeNodeIndexManager.RefreshResult
 
     fun updateConfigViaSubAll(): SubscriptionUpdateResult
     fun updateConfigViaSub(subscriptionCache: SubscriptionCache): SubscriptionUpdateResult

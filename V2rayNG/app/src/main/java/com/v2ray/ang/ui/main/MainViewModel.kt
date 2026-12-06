@@ -18,6 +18,7 @@ import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.matchesPattern
 import com.v2ray.ang.extension.moveItem
+import com.v2ray.ang.handler.MikeNodeIndexManager
 import com.v2ray.ang.handler.SubscriptionInfoParser
 import com.v2ray.ang.ui.base.BaseViewModel
 import com.v2ray.ang.util.LogUtil
@@ -108,6 +109,8 @@ class MainViewModel(
     private val pendingTestResults = linkedMapOf<String, Long>()
 
     private val testRequests = MainTestRequests()
+    private val mikeBackupResults = linkedMapOf<String, Long>()
+    private var lastAutomaticFailoverAttemptAt = 0L
     private var bulkTestJob: Job? = null
 
     private val initialPageReady = CompletableDeferred<Unit>()
@@ -148,6 +151,11 @@ class MainViewModel(
             is MainServiceEvent.MeasureDelayResult -> {
                 if (!uiState.value.isRunning || !testRequests.completeCurrent(event.requestId)) return
                 _uiState.update { it.copy(isTesting = testRequests.isTesting, status = MainStatus.ConnectionTest(event.result)) }
+                if (event.result.delayMillis < 0) {
+                    // A user-requested real tunnel probe failed. If the opt-in public index is
+                    // already installed, try a small on-device VLESS sample before changing servers.
+                    findMikeBackup(automatic = true)
+                }
             }
 
             is MainServiceEvent.MeasureConfigSuccess -> {
@@ -179,6 +187,7 @@ class MainViewModel(
             is MainServiceEvent.MeasureConfigCancelled -> {
                 if (testRequests.completeBulk(event.requestId) != null) {
                     cancelPendingTestResults()
+                    mikeBackupResults.clear()
                     resetTestStatus()
                 }
             }
@@ -186,6 +195,7 @@ class MainViewModel(
     }
 
     private fun queueTestResult(result: RealPingResult, request: MainTestRequests.Bulk) {
+        if (request.findBackup) mikeBackupResults[result.guid] = result.delayMillis
         pendingTestResults[result.guid] = result.delayMillis
         if (testResultFlushJob?.isActive == true) return
 
@@ -286,6 +296,8 @@ class MainViewModel(
             MainAction.SortByTestResults -> sortByTestResultsAsync()
             MainAction.UpdateSubscriptions -> importConfigViaSub(uiState.value.selectedGroupId)
             is MainAction.UpdateGroupSubscription -> importConfigViaSub(action.groupId)
+            MainAction.RefreshMikeIndex -> refreshMikeIndex()
+            MainAction.FindMikeBackup -> findMikeBackup(automatic = false)
             MainAction.ExportAll -> exportAllAsync()
             is MainAction.SelectGroup -> subscriptionIdChanged(action.groupId)
             is MainAction.SelectServer -> updateSelectedGuid(action.guid)
@@ -307,6 +319,7 @@ class MainViewModel(
             MainAction.ImportQRcode,
             MainAction.ImportClipboard,
             MainAction.ImportConfigLocal,
+            MainAction.DownloadMikeIndex,
             is MainAction.ImportManually,
             MainAction.RestartService,
             MainAction.LocateSelectedServer,
@@ -537,6 +550,89 @@ class MainViewModel(
                     LogUtil.e(AppConfig.TAG, "Failed to import batch config", e)
                     toastError(R.string.toast_failure)
                 }
+            }
+        }
+    }
+
+    private fun refreshMikeIndex() {
+        launchLoading {
+            withContext(ioDispatcher) {
+                try {
+                    val result = dataSource.refreshMikeNodeIndex()
+                    dataSource.setSelectedSubscriptionId(MikeNodeIndexManager.GROUP_ID)
+                    setupGroupTab(forceRefresh = true).join()
+                    toastSuccess(
+                        getString(
+                            R.string.mike_index_refresh_success,
+                            result.importedCount,
+                            result.rejectedCount,
+                        )
+                    )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    LogUtil.e(AppConfig.TAG, "Failed to refresh Mike VPN public node index", error)
+                    toastError(R.string.toast_failure)
+                }
+            }
+        }
+    }
+
+    private fun findMikeBackup(automatic: Boolean) {
+        if (testRequests.isTesting) {
+            if (!automatic) toast(R.string.connection_test_testing)
+            return
+        }
+        val now = System.currentTimeMillis()
+        if (automatic && now - lastAutomaticFailoverAttemptAt < AUTOMATIC_FAILOVER_COOLDOWN_MS) return
+
+        val currentGuid = dataSource.getSelectServer()
+        val groupGuids = dataSource.getServerGuidList(MikeNodeIndexManager.GROUP_ID)
+        if (groupGuids.isEmpty()) {
+            toastError(R.string.mike_index_no_nodes)
+            return
+        }
+        val candidates = MikeNodeIndexManager.selectBackupCandidates(
+            groupGuids = groupGuids,
+            currentGuid = currentGuid,
+        )
+        if (candidates.isEmpty()) {
+            toastError(getString(R.string.mike_index_backup_failed, 0))
+            return
+        }
+        if (automatic) lastAutomaticFailoverAttemptAt = now
+
+        mikeBackupResults.clear()
+        val request = testRequests.beginBulk(
+            groupId = MikeNodeIndexManager.GROUP_ID,
+            serverGuids = candidates,
+            findBackup = true,
+            originalSelectedGuid = currentGuid,
+        )
+        _uiState.update { it.copy(isTesting = true, status = MainStatus.Testing) }
+
+        bulkTestJob = viewModelScope.launch {
+            try {
+                withContext(ioDispatcher) {
+                    dataSource.clearAllTestDelayResults(candidates)
+                    cacheMutex.withLock { groupDataCache.remove(MikeNodeIndexManager.GROUP_ID) }
+                }
+                dataSource.sendMsg2TestService(
+                    TestServiceMessage(
+                        key = AppConfig.MSG_MEASURE_CONFIG_START,
+                        subscriptionId = MikeNodeIndexManager.GROUP_ID,
+                        serverGuids = candidates,
+                        onlyTcp = false,
+                    ),
+                    request.id,
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                LogUtil.e(AppConfig.TAG, "Failed to test Mike VPN backup nodes", error)
+                if (testRequests.bulk?.id == request.id) testRequests.cancelBulk()
+                resetTestStatus()
+                toastError(R.string.toast_failure)
             }
         }
     }
@@ -820,6 +916,7 @@ class MainViewModel(
         bulkTestJob = null
         testRequests.cancelBulk()
         testRequests.invalidateCurrent()
+        mikeBackupResults.clear()
         cancelPendingTestResults()
         resetTestStatus()
         dataSource.cancelAllPing()
@@ -899,9 +996,44 @@ class MainViewModel(
     }
 
     private fun onTestsFinished(requestId: String) {
-        if (testRequests.completeBulk(requestId) == null) return
+        val request = testRequests.completeBulk(requestId) ?: return
         resetTestStatus()
         viewModelScope.launch(ioDispatcher) {
+            if (request.findBackup) {
+                val best = request.serverGuids
+                    .mapNotNull { guid ->
+                        mikeBackupResults[guid]
+                            ?.takeIf { it >= 0L }
+                            ?.let { delayMillis -> guid to delayMillis }
+                    }
+                    .minByOrNull { it.second }
+                mikeBackupResults.clear()
+
+                if (dataSource.getSelectServer() != request.originalSelectedGuid) {
+                    toast(R.string.mike_index_selection_changed)
+                } else if (best == null) {
+                    toastError(getString(R.string.mike_index_backup_failed, request.serverGuids.size))
+                } else {
+                    val (guid, delayMillis) = best
+                    dataSource.setSelectServer(guid)
+                    dataSource.setSelectedSubscriptionId(MikeNodeIndexManager.GROUP_ID)
+                    _uiState.update {
+                        it.copy(
+                            selectedGroupId = MikeNodeIndexManager.GROUP_ID,
+                            selectedGuid = guid,
+                        )
+                    }
+                    if (_uiState.value.isRunning) {
+                        dataSource.sendMsg2Service(AppConfig.MSG_STATE_RESTART, "")
+                    }
+                    val remarks = dataSource.decodeServerConfig(guid)?.remarks
+                        ?.takeIf { it.isNotBlank() }
+                        ?: guid
+                    toastSuccess(
+                        getString(R.string.mike_index_backup_selected, remarks, delayMillis)
+                    )
+                }
+            }
             cacheMutex.withLock { groupDataCache.clear() }
             reloadAllGroups(_uiState.value.groups.map { it.id })
         }
@@ -965,5 +1097,6 @@ class MainViewModel(
 
     private companion object {
         const val TEST_RESULT_FLUSH_INTERVAL_MS = 500L
+        const val AUTOMATIC_FAILOVER_COOLDOWN_MS = 5 * 60 * 1000L
     }
 }

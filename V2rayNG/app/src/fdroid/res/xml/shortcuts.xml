@@ -8,11 +8,10 @@
         android:shortcutLongLabel="@string/app_widget_name"
         android:shortcutShortLabel="@string/app_widget_name">
 
-        <!--suppress AndroidDomInspection -->
         <intent
             android:action="android.intent.action.VIEW"
             android:targetClass="com.v2ray.ang.ui.shortcut.ScSwitchActivity"
-            android:targetPackage="com.v2ray.ang.fdroid" />
+            android:targetPackage="com.mikevpn.prototype.fdroid" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
     <shortcut
@@ -23,11 +22,10 @@
         android:shortcutLongLabel="@string/menu_item_import_config_qrcode"
         android:shortcutShortLabel="@string/menu_item_import_config_qrcode">
 
-        <!--suppress AndroidDomInspection -->
         <intent
             android:action="android.intent.action.VIEW"
             android:targetClass="com.v2ray.ang.ui.shortcut.ScScannerActivity"
-            android:targetPackage="com.v2ray.ang.fdroid" />
+            android:targetPackage="com.mikevpn.prototype.fdroid" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
     <shortcut
@@ -38,11 +36,10 @@
         android:shortcutLongLabel="@string/acc_start"
         android:shortcutShortLabel="@string/acc_start">
 
-        <!--suppress AndroidDomInspection -->
         <intent
             android:action="android.intent.action.VIEW"
             android:targetClass="com.v2ray.ang.ui.shortcut.ScStartActivity"
-            android:targetPackage="com.v2ray.ang.fdroid" />
+            android:targetPackage="com.mikevpn.prototype.fdroid" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
     <shortcut
@@ -53,11 +50,10 @@
         android:shortcutLongLabel="@string/acc_stop"
         android:shortcutShortLabel="@string/acc_stop">
 
-        <!--suppress AndroidDomInspection -->
         <intent
             android:action="android.intent.action.VIEW"
             android:targetClass="com.v2ray.ang.ui.shortcut.ScStopActivity"
-            android:targetPackage="com.v2ray.ang.fdroid" />
+            android:targetPackage="com.mikevpn.prototype.fdroid" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
 </shortcuts>

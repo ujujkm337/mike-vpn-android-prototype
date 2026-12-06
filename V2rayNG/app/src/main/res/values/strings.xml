@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
-    <string name="app_widget_name">Switch</string>
-    <string name="app_tile_name">Switch</string>
+    <string name="app_name" translatable="false">Mike VPN</string>
+    <string name="app_widget_name">Mike VPN</string>
+    <string name="app_tile_name">Mike VPN</string>
     <string name="app_tile_first_use">Add a profile in the app before using this feature.</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
@@ -13,8 +13,22 @@
     <string name="migration_fail">Data migration failed!</string>
     <string name="pull_down_to_refresh">Please pull down to refresh!</string>
 
+    <!-- Mike VPN public VLESS index prototype -->
+    <string name="mike_index_group_name">Mike VPN — public VLESS index</string>
+    <string name="mike_index_menu_download">Download public VLESS nodes</string>
+    <string name="mike_index_menu_backup">Check and select a backup</string>
+    <string name="mike_index_disclosure_title">Public nodes are unverified</string>
+    <string name="mike_index_disclosure_body">This list contains third-party VLESS servers. The publisher checks only the record format and source, not ownership, privacy, logging, safety, or current reachability. A server operator may observe or alter unencrypted traffic. Continue only if you accept this risk. Downloading does not connect automatically. After a failed real connection test, the app may probe and select a backup from the first 16 nodes on this device.</string>
+    <string name="mike_index_disclosure_accept">Download list</string>
+    <string name="mike_index_refresh_success">Imported %1$d VLESS nodes; skipped %2$d.</string>
+    <string name="mike_index_backup_selected">Selected backup: %1$s (%2$d ms). Restarting the tunnel.</string>
+    <string name="mike_index_backup_failed">No working backup was found in the first %1$d nodes tested on this device. No server was changed.</string>
+    <string name="mike_index_selection_changed">Your selected server changed during the test; no automatic switch was made.</string>
+    <string name="mike_index_no_nodes">Download the public VLESS index first.</string>
+    <string name="mike_prototype_updates_not_configured">This prototype build does not have an app update feed configured.</string>
+
     <!-- Notifications -->
-    <string name="notification_channel_service">v2rayNG service</string>
+    <string name="notification_channel_service">Mike VPN service</string>
     <string name="notification_channel_subscription_updates">Subscription updates</string>
     <string name="notification_channel_connection_checks">Connection checks</string>
     <string name="notification_action_stop_v2ray">Stop</string>

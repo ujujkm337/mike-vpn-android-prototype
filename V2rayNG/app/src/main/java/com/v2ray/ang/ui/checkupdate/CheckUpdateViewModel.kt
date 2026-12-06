@@ -31,6 +31,10 @@ class CheckUpdateViewModel(application: Application) : BaseViewModel(application
     }
 
     fun checkForUpdates() {
+        if (com.v2ray.ang.BuildConfig.APPLICATION_ID.startsWith("com.mikevpn.prototype")) {
+            toast(R.string.mike_prototype_updates_not_configured)
+            return
+        }
         launchLoading {
             try {
                 val result = UpdateCheckerManager.checkForUpdate(_checkPreRelease.value)

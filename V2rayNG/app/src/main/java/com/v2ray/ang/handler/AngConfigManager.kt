@@ -445,6 +445,7 @@ object AngConfigManager {
     fun updateConfigViaSubAll(): SubscriptionUpdateResult {
         return try {
             val subscriptions = MmkvManager.decodeSubscriptions()
+                .filterNot { it.guid == MikeNodeIndexManager.GROUP_ID }
             subscriptions.fold(SubscriptionUpdateResult()) { acc, subscription ->
                 acc + updateConfigViaSub(subscription)
             }

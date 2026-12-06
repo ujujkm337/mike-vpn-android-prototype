@@ -5,6 +5,7 @@ import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import androidx.appcompat.app.AlertDialog
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -110,6 +111,7 @@ class MainActivity : HelperBaseComponentActivity() {
                     MainAction.ImportQRcode -> importQRcode()
                     MainAction.ImportClipboard -> importClipboard()
                     MainAction.ImportConfigLocal -> importConfigLocal()
+                    MainAction.DownloadMikeIndex -> showMikeIndexDisclosure()
                     is MainAction.ImportManually -> importManually(action.type)
                     MainAction.RestartService -> LauncherManager.restartServiceOrStart(this, ::requestServiceStart)
                     MainAction.LocateSelectedServer -> mainViewModel.triggerLocateSelectedServer()
@@ -228,6 +230,17 @@ class MainActivity : HelperBaseComponentActivity() {
                 mainViewModel.onAction(MainAction.ImportBatchConfig(scanResult))
             }
         }
+    }
+
+    private fun showMikeIndexDisclosure() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.mike_index_disclosure_title)
+            .setMessage(R.string.mike_index_disclosure_body)
+            .setPositiveButton(R.string.mike_index_disclosure_accept) { _, _ ->
+                mainViewModel.onAction(MainAction.RefreshMikeIndex)
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
     }
 
     private fun importClipboard() {

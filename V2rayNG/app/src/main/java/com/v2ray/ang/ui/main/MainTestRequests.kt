@@ -4,7 +4,13 @@ import java.util.UUID
 
 /** Main-thread request ownership; a late reply must not complete a newer test. */
 internal class MainTestRequests {
-    data class Bulk(val id: String, val groupId: String)
+    data class Bulk(
+        val id: String,
+        val groupId: String,
+        val serverGuids: List<String> = emptyList(),
+        val findBackup: Boolean = false,
+        val originalSelectedGuid: String? = null,
+    )
 
     private var current: String? = null
     var bulk: Bulk? = null
@@ -23,7 +29,18 @@ internal class MainTestRequests {
         current = null
     }
 
-    fun beginBulk(groupId: String): Bulk = Bulk(UUID.randomUUID().toString(), groupId).also { bulk = it }
+    fun beginBulk(
+        groupId: String,
+        serverGuids: List<String> = emptyList(),
+        findBackup: Boolean = false,
+        originalSelectedGuid: String? = null,
+    ): Bulk = Bulk(
+        id = UUID.randomUUID().toString(),
+        groupId = groupId,
+        serverGuids = serverGuids,
+        findBackup = findBackup,
+        originalSelectedGuid = originalSelectedGuid,
+    ).also { bulk = it }
 
     fun completeBulk(id: String): Bulk? {
         val request = bulk?.takeIf { it.id == id } ?: return null

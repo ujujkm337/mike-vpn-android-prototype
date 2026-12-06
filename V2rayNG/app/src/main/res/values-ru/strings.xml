@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
-    <string name="app_widget_name">v2rayNG</string>
-    <string name="app_tile_name">v2rayNG</string>
+    <string name="app_name" translatable="false">Mike VPN</string>
+    <string name="app_widget_name">Mike VPN</string>
+    <string name="app_tile_name">Mike VPN</string>
     <string name="app_tile_first_use">Добавьте профиль в приложении перед использованием этой функции.</string>
     <string name="navigation_drawer_open">Открыть панель навигации</string>
     <string name="navigation_drawer_close">Закрыть панель навигации</string>
@@ -13,8 +13,22 @@
     <string name="migration_fail">Перенос данных не выполнен!</string>
     <string name="pull_down_to_refresh">Потяните вниз для обновления!</string>
 
+    <!-- Прототип Mike VPN: публичный индекс VLESS -->
+    <string name="mike_index_group_name">Mike VPN — публичный индекс VLESS</string>
+    <string name="mike_index_menu_download">Загрузить публичный список VLESS</string>
+    <string name="mike_index_menu_backup">Проверить и выбрать резерв</string>
+    <string name="mike_index_disclosure_title">Публичные узлы не проверены</string>
+    <string name="mike_index_disclosure_body">Список содержит сторонние VLESS-серверы. Издатель проверяет только формат записи и источник, но не владельца, приватность, журналирование, безопасность или текущую доступность. Оператор сервера может наблюдать или изменять незашифрованный трафик. Продолжайте, только если принимаете этот риск. Загрузка не подключает сервер автоматически. После неудачного реального теста соединения приложение может проверить на этом устройстве первые 16 узлов и выбрать резервный.</string>
+    <string name="mike_index_disclosure_accept">Загрузить список</string>
+    <string name="mike_index_refresh_success">Импортировано VLESS-узлов: %1$d; пропущено: %2$d.</string>
+    <string name="mike_index_backup_selected">Выбран резерв: %1$s (%2$d мс). Перезапуск туннеля.</string>
+    <string name="mike_index_backup_failed">Среди первых %1$d узлов, проверенных на этом устройстве, работающий резерв не найден. Текущий сервер не изменён.</string>
+    <string name="mike_index_selection_changed">Во время проверки выбранный сервер изменился; автоматическое переключение не выполнено.</string>
+    <string name="mike_index_no_nodes">Сначала загрузите публичный индекс VLESS.</string>
+    <string name="mike_prototype_updates_not_configured">Для этой сборки-прототипа не настроена лента обновлений приложения.</string>
+
     <!-- Notifications -->
-    <string name="notification_channel_service">Служба v2rayNG</string>
+    <string name="notification_channel_service">Служба Mike VPN</string>
     <string name="notification_channel_subscription_updates">Обновления подписок</string>
     <string name="notification_channel_connection_checks">Проверки соединения</string>
     <string name="notification_action_stop_v2ray">Остановить</string>

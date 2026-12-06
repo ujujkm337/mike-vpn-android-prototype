@@ -1,4 +1,8 @@
-# v2rayNG
+# Mike VPN Android prototype (2.3.16)
+
+This is a GPL-3.0 prototype fork based on the official v2rayNG 2.3.15 source. It adds an opt-in schema-v3 VLESS index and phone-side backup testing; see [MIKE_VPN_PROTOTYPE.md](MIKE_VPN_PROTOTYPE.md) for build steps, attribution, security limitations, and behavior, and [MIKE_VPN_DEVICE_TEST_RU.md](MIKE_VPN_DEVICE_TEST_RU.md) for the Android test checklist. The underlying upstream project and its notices are retained below.
+
+# v2rayNG upstream project
 
 A V2Ray client for Android, support [Xray core](https://github.com/XTLS/Xray-core) and [v2fly core](https://github.com/v2fly/v2ray-core)
 

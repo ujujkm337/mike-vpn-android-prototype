@@ -59,4 +59,20 @@ class MainTestRequestsTest {
         assertEquals(bulk, requests.completeBulk(bulk.id))
         assertFalse(requests.isTesting)
     }
+
+    @Test
+    fun backupProbeOwnsItsCandidateSnapshotAndOriginalSelection() {
+        val requests = MainTestRequests()
+        val backup = requests.beginBulk(
+            groupId = "mike-vpn-public-index-v3",
+            serverGuids = listOf("node-a", "node-b"),
+            findBackup = true,
+            originalSelectedGuid = "offline-node",
+        )
+
+        assertTrue(backup.findBackup)
+        assertEquals(listOf("node-a", "node-b"), backup.serverGuids)
+        assertEquals("offline-node", backup.originalSelectedGuid)
+        assertEquals(backup, requests.completeBulk(backup.id))
+    }
 }
