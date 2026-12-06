@@ -50,7 +50,7 @@ jobs:
           curl --fail --location --retry 3 \
             "https://github.com/2dust/AndroidLibXrayLite/releases/download/${tag}/libv2ray.aar" \
             --output V2rayNG/app/libs/libv2ray.aar
-          test -s V2rayNG/app/libs/libv2ray.aar
+          echo "2efdf731b1ed624eb1cb0d5a4d0aa95c0672e89f9702226d1ba2dc90308630b6  V2rayNG/app/libs/libv2ray.aar" | sha256sum --check
 
       - name: Run unit tests and build debug APKs
         run: |
